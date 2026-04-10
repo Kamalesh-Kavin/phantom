@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phantom</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- ── Lobby Screen ──────────────────────────────────────────── -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-container">
+      <h1 class="game-title">PHANTOM</h1>
+      <p class="subtitle">A haunted mansion. A hidden killer. Trust no one.</p>
+
+      <div id="join-section">
+        <input type="text" id="name-input" placeholder="Enter your name..." maxlength="16" autocomplete="off">
+        <button id="join-btn" class="btn btn-primary">Enter the Mansion</button>
+      </div>
+
+      <div id="lobby-section" style="display:none;">
+        <div class="player-list" id="player-list"></div>
+        <p class="player-count" id="player-count"></p>
+        <button id="start-btn" class="btn btn-danger" style="display:none;">Begin the Night</button>
+        <p class="waiting-text" id="waiting-text">Waiting for host to start...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Game Screen ───────────────────────────────────────────── -->
+  <div id="game-screen" class="screen">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="phase-info">
+        <span id="phase-label" class="phase-label">MOVEMENT</span>
+        <span id="round-label" class="round-label">Round 1</span>
+      </div>
+      <div id="timer-bar" class="timer-bar">
+        <div id="timer-fill" class="timer-fill"></div>
+      </div>
+      <div class="role-badge" id="role-badge"></div>
+    </div>
+
+    <!-- Clue Panel (collapsible) -->
+    <div id="clue-panel" class="clue-panel">
+      <div class="clue-header" id="clue-toggle">
+        <span>Clues</span>
+        <span id="clue-count" class="clue-count">0</span>
+      </div>
+      <div class="clue-list" id="clue-list"></div>
+    </div>
+
+    <!-- Task Progress -->
+    <div class="task-progress-bar">
+      <div id="task-progress-fill" class="task-progress-fill"></div>
+      <span id="task-progress-text" class="task-progress-text">Tasks: 0%</span>
+    </div>
+
+    <!-- Main Game Area — 3D canvas + side panel -->
+    <div class="game-area">
+      <!-- 3D Mansion Canvas -->
+      <div id="mansion-container" class="mansion-container">
+        <!-- Three.js renders here -->
+      </div>
+
+      <!-- Side Panel -->
+      <div class="side-panel" id="side-panel">
+        <!-- Room Detail / Task Panel -->
+        <div id="room-detail" class="room-detail">
+          <h3 id="room-name">Foyer</h3>
+          <div id="room-players" class="room-players"></div>
+          <div id="room-tasks" class="room-tasks"></div>
+          <div id="room-actions" class="room-actions"></div>
+        </div>
+
+        <!-- Player's Tasks -->
+        <div id="my-tasks" class="my-tasks">
+          <h4>My Tasks</h4>
+          <div id="task-list"></div>
+        </div>
+
+        <!-- Phantom Hints (phantom only) -->
+        <div id="phantom-hints" class="phantom-hints" style="display:none;">
+          <h4>Marked Targets (Hints)</h4>
+          <div id="hint-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kill Button (phantom only) -->
+    <div id="kill-section" class="kill-section" style="display:none;">
+      <button id="kill-btn" class="btn btn-kill">KILL</button>
+      <span id="kill-cooldown" class="kill-cooldown"></span>
+    </div>
+
+    <!-- Discussion Overlay -->
+    <div id="discussion-overlay" class="overlay" style="display:none;">
+      <div class="overlay-content discussion-content">
+        <h2 id="discussion-title">Discussion</h2>
+        <div id="chat-area" class="chat-area">
+          <div id="chat-messages" class="chat-messages"></div>
+          <div class="chat-input-area">
+            <input type="text" id="chat-input" placeholder="Type to discuss..." maxlength="200" autocomplete="off">
+            <button id="chat-send" class="btn btn-small">Send</button>
+          </div>
+          <div id="spirit-words" class="spirit-words" style="display:none;">
+            Words remaining: <span id="spirit-word-count">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voting Overlay -->
+    <div id="voting-overlay" class="overlay" style="display:none;">
+      <div class="overlay-content voting-content">
+        <h2>Vote to Eject</h2>
+        <p class="vote-subtitle">Majority needed. Wrong vote has consequences.</p>
+        <div id="vote-options" class="vote-options"></div>
+        <button id="skip-vote-btn" class="btn btn-ghost">Skip Vote</button>
+      </div>
+    </div>
+
+    <!-- Body Found Overlay -->
+    <div id="body-overlay" class="overlay" style="display:none;">
+      <div class="overlay-content body-content">
+        <div class="body-icon">&#9760;</div>
+        <h2 id="body-text">A body was found!</h2>
+        <p id="body-detail"></p>
+      </div>
+    </div>
+
+    <!-- Kill Screen (when you die) -->
+    <div id="death-overlay" class="overlay" style="display:none;">
+      <div class="overlay-content death-content">
+        <div class="death-icon">&#128123;</div>
+        <h2>The Phantom found you...</h2>
+        <p>You are now a Spirit. You can observe and say limited words during discussions.</p>
+        <button id="death-dismiss" class="btn btn-ghost">Continue as Spirit</button>
+      </div>
+    </div>
+
+    <!-- Vote Result Overlay -->
+    <div id="vote-result-overlay" class="overlay" style="display:none;">
+      <div class="overlay-content vote-result-content">
+        <h2 id="vote-result-title"></h2>
+        <p id="vote-result-detail"></p>
+        <div id="vote-result-tally" class="vote-tally"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Game Over Screen ──────────────────────────────────────── -->
+  <div id="gameover-screen" class="screen">
+    <div class="gameover-container">
+      <h1 id="gameover-title" class="gameover-title"></h1>
+      <p id="gameover-subtitle" class="gameover-subtitle"></p>
+      <div id="gameover-roles" class="gameover-roles"></div>
+      <button id="back-to-lobby" class="btn btn-primary">Back to Lobby</button>
+    </div>
+  </div>
+
+  <!-- ── Announcement Float ────────────────────────────────────── -->
+  <div id="announcement" class="announcement" style="display:none;">
+    <span id="announcement-text"></span>
+  </div>
+
+  <!-- ── Scripts ────────────────────────────────────────────────── -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="/js/mansion3d.js"></script>
+  <script src="/js/client.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "phantom",
+  "version": "1.0.0",
+  "description": "Phantom — A social deduction game set in a haunted mansion",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "keywords": ["game", "social-deduction", "multiplayer", "socket.io"],
+  "author": "Kamalesh-Kavin",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.0"
+  }
+}
